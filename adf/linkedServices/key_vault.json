@@ -1,0 +1,10 @@
+{
+  "name": "ls_key_vault",
+  "properties": {
+    "type": "AzureKeyVault",
+    "typeProperties": {
+      "baseUrl": "https://<key-vault-name>.vault.azure.net/"
+    },
+    "annotations": ["Referenced by every other linked service for credentials — see docs/security.md"]
+  }
+}
