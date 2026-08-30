@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+jobs:
+  validate-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Validate ADF JSON definitions
+        run: |
+          for f in $(find adf resources -name "*.json" 2>/dev/null); do
+            echo "checking $f"
+            python -m json.tool "$f" > /dev/null
+          done
+
+      - name: Run tests
+        # databricks/notebooks/*.py against local Delta tables (synthetic
+        # data), and security/fetch_secret.py against a mocked Key Vault
+        # client -- neither needs a real Azure subscription.
+        run: pytest tests/ -v
