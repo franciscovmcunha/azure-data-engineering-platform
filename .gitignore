@@ -1,0 +1,18 @@
+# macOS
+.DS_Store
+**/.DS_Store
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+
+# Local secrets / connection strings — never committed, use Key Vault references instead
+.env
+*.env
+local.settings.json
+
+# Ignore ONLY raw source data — never committed, local-only
+data/raw/*
+!data/raw/.gitkeep
