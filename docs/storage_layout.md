@@ -8,7 +8,8 @@ across every project in this set:
 ```
 adls://<storage-account>/
 ├── bronze/
-│   └── hotels/<hotel_id>/{bookings,guests}/<ingestion_date>/
+│   ├── hotels/<hotel_id>/{bookings,guests}/<ingestion_date>/
+│   └── sap/<table_name>/<ingestion_date>/          (see decisions/0003-sap-hana-as-a-source.md)
 ├── silver/
 │   └── {bookings,guests}/<run_date>/
 └── gold/

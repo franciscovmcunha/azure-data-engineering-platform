@@ -1,0 +1,15 @@
+{
+  "name": "ds_sap_hana_table",
+  "properties": {
+    "type": "SapHanaTable",
+    "linkedServiceName": { "referenceName": "ls_sap_hana", "type": "LinkedServiceReference" },
+    "typeProperties": {
+      "schema": "@dataset().schema_name",
+      "table": "@dataset().table_name"
+    },
+    "parameters": {
+      "schema_name": { "type": "string" },
+      "table_name": { "type": "string" }
+    }
+  }
+}

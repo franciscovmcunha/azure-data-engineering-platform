@@ -1,0 +1,18 @@
+{
+  "name": "ds_bronze_sap_export",
+  "properties": {
+    "type": "Parquet",
+    "linkedServiceName": { "referenceName": "ls_adls_gen2", "type": "LinkedServiceReference" },
+    "typeProperties": {
+      "location": {
+        "type": "AzureBlobFSLocation",
+        "fileSystem": "bronze",
+        "folderPath": "sap/@{dataset().table_name}/@{dataset().ingestion_date}"
+      }
+    },
+    "parameters": {
+      "table_name": { "type": "string" },
+      "ingestion_date": { "type": "string" }
+    }
+  }
+}

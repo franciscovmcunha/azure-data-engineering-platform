@@ -1,0 +1,21 @@
+{
+  "name": "ls_sap_hana",
+  "properties": {
+    "type": "SapHana",
+    "typeProperties": {
+      "server": "sap-hana-prod.internal.hotelgroup.com:30015",
+      "authenticationType": "Basic",
+      "userName": "adf_reader",
+      "password": {
+        "type": "AzureKeyVaultSecret",
+        "store": { "referenceName": "ls_key_vault", "type": "LinkedServiceReference" },
+        "secretName": "sap-hana-adf-reader-password"
+      }
+    },
+    "connectVia": {
+      "referenceName": "self-hosted-ir",
+      "type": "IntegrationRuntimeReference"
+    },
+    "annotations": ["ERP-side revenue/loyalty data feeding the same bronze layer as the hotel PMS exports — see docs/decisions/0003-sap-hana-as-a-source.md"]
+  }
+}

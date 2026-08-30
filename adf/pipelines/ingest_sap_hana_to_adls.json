@@ -1,0 +1,77 @@
+{
+  "name": "pl_ingest_sap_hana_to_adls",
+  "properties": {
+    "description": "Incrementally extracts a SAP HANA table into ADLS Gen2 bronze via a watermark on last_changed_at, then triggers the same Databricks bronze notebook the PMS ingestion pipeline uses — see docs/decisions/0003-sap-hana-as-a-source.md. Orchestration only, per docs/decisions/0001-adf-for-orchestration-not-code.md; no transformation happens in this pipeline.",
+    "parameters": {
+      "schema_name": { "type": "string" },
+      "table_name": { "type": "string" },
+      "watermark_column": { "type": "string", "defaultValue": "last_changed_at" }
+    },
+    "activities": [
+      {
+        "name": "LookupHighWatermark",
+        "type": "Lookup",
+        "typeProperties": {
+          "source": {
+            "type": "AzureSqlSource",
+            "sqlReaderQuery": "SELECT high_watermark FROM serving.watermarks WHERE table_name = '@{pipeline().parameters.table_name}'"
+          },
+          "dataset": { "referenceName": "ds_azure_sql_watermarks", "type": "DatasetReference" }
+        }
+      },
+      {
+        "name": "CopySapHanaIncrement",
+        "type": "Copy",
+        "dependsOn": [{ "activity": "LookupHighWatermark", "dependencyConditions": ["Succeeded"] }],
+        "typeProperties": {
+          "source": {
+            "type": "SapHanaSource",
+            "query": "SELECT * FROM \"@{pipeline().parameters.schema_name}\".\"@{pipeline().parameters.table_name}\" WHERE \"@{pipeline().parameters.watermark_column}\" > '@{activity('LookupHighWatermark').output.firstRow.high_watermark}'"
+          },
+          "sink": { "type": "ParquetSink" }
+        },
+        "inputs": [
+          {
+            "referenceName": "ds_sap_hana_table",
+            "type": "DatasetReference",
+            "parameters": {
+              "schema_name": "@pipeline().parameters.schema_name",
+              "table_name": "@pipeline().parameters.table_name"
+            }
+          }
+        ],
+        "outputs": [
+          {
+            "referenceName": "ds_bronze_sap_export",
+            "type": "DatasetReference",
+            "parameters": {
+              "table_name": "@pipeline().parameters.table_name",
+              "ingestion_date": "@formatDateTime(utcNow(), 'yyyy-MM-dd')"
+            }
+          }
+        ]
+      },
+      {
+        "name": "AdvanceWatermark",
+        "type": "Script",
+        "dependsOn": [{ "activity": "CopySapHanaIncrement", "dependencyConditions": ["Succeeded"] }],
+        "typeProperties": {
+          "scripts": [
+            {
+              "text": "MERGE serving.watermarks AS target USING (SELECT '@{pipeline().parameters.table_name}' AS table_name, '@{utcNow()}' AS high_watermark) AS source ON target.table_name = source.table_name WHEN MATCHED THEN UPDATE SET high_watermark = source.high_watermark, updated_at = SYSUTCDATETIME() WHEN NOT MATCHED THEN INSERT (table_name, high_watermark) VALUES (source.table_name, source.high_watermark);"
+            }
+          ]
+        },
+        "linkedServiceName": { "referenceName": "ls_azure_sql", "type": "LinkedServiceReference" }
+      },
+      {
+        "name": "TriggerBronzeNotebook",
+        "type": "DatabricksNotebook",
+        "dependsOn": [{ "activity": "AdvanceWatermark", "dependencyConditions": ["Succeeded"] }],
+        "typeProperties": {
+          "notebookPath": "/Repos/azure-data-engineering-platform/databricks/notebooks/bronze_to_silver"
+        }
+      }
+    ]
+  }
+}
