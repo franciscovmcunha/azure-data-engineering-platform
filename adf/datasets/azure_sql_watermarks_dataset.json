@@ -1,0 +1,9 @@
+{
+  "name": "ds_azure_sql_watermarks",
+  "properties": {
+    "type": "AzureSqlTable",
+    "linkedServiceName": { "referenceName": "ls_azure_sql", "type": "LinkedServiceReference" },
+    "schema": "serving",
+    "table": "watermarks"
+  }
+}

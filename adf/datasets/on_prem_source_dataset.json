@@ -1,0 +1,20 @@
+{
+  "name": "ds_on_prem_hotel_export",
+  "properties": {
+    "type": "DelimitedText",
+    "linkedServiceName": { "referenceName": "ls_on_prem_file_share", "type": "LinkedServiceReference" },
+    "typeProperties": {
+      "location": {
+        "type": "FileServerLocation",
+        "folderPath": "@{dataset().hotel_id}/@{dataset().source_type}"
+      },
+      "columnDelimiter": ";",
+      "firstRowAsHeader": true,
+      "encodingName": "UTF-8"
+    },
+    "parameters": {
+      "hotel_id": { "type": "string" },
+      "source_type": { "type": "string" }
+    }
+  }
+}

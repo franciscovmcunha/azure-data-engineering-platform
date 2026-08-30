@@ -1,0 +1,14 @@
+{
+  "name": "ls_azure_sql",
+  "properties": {
+    "type": "AzureSqlDatabase",
+    "typeProperties": {
+      "connectionString": {
+        "type": "AzureKeyVaultSecret",
+        "store": { "referenceName": "ls_key_vault", "type": "LinkedServiceReference" },
+        "secretName": "azure-sql-connection-string"
+      }
+    },
+    "annotations": ["The serving layer (sql/serving/create_views.sql) and this pipeline's own incremental-load watermarks table — see docs/serving_layer.md"]
+  }
+}

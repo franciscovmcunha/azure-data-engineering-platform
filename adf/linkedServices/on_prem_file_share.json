@@ -1,0 +1,24 @@
+{
+  "name": "ls_on_prem_file_share",
+  "properties": {
+    "type": "FileServer",
+    "typeProperties": {
+      "host": "\\\\hotel-pms-export\\shares\\exports",
+      "userId": {
+        "type": "AzureKeyVaultSecret",
+        "store": { "referenceName": "ls_key_vault", "type": "LinkedServiceReference" },
+        "secretName": "on-prem-file-share-user"
+      },
+      "password": {
+        "type": "AzureKeyVaultSecret",
+        "store": { "referenceName": "ls_key_vault", "type": "LinkedServiceReference" },
+        "secretName": "on-prem-file-share-password"
+      }
+    },
+    "connectVia": {
+      "referenceName": "self-hosted-ir",
+      "type": "IntegrationRuntimeReference"
+    },
+    "annotations": ["Where each hotel's PMS drops its export files, before CopyToBronze lands them in ADLS Gen2 — see adf/pipelines/ingest_to_adls.json"]
+  }
+}

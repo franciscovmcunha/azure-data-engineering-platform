@@ -1,7 +1,11 @@
 {
   "name": "pl_ingest_to_adls",
   "properties": {
-    "description": "Copies new hotel export files into ADLS Gen2 bronze, then triggers the Databricks bronze notebook. See docs/decisions/0001-adf-for-orchestration-not-code.md — this pipeline orchestrates only, it does not transform.",
+    "description": "Copies new hotel export files from the on-prem PMS file share into ADLS Gen2 bronze, then triggers the Databricks bronze notebook. See docs/decisions/0001-adf-for-orchestration-not-code.md — this pipeline orchestrates only, it does not transform.",
+    "parameters": {
+      "hotel_id": { "type": "string" },
+      "source_type": { "type": "string" }
+    },
     "activities": [
       {
         "name": "CopyToBronze",
@@ -10,14 +14,33 @@
           "source": { "type": "DelimitedTextSource" },
           "sink": { "type": "DelimitedTextSink" }
         },
-        "inputs": [{ "referenceName": "ds_raw_hotel_export", "type": "DatasetReference" }]
+        "inputs": [
+          {
+            "referenceName": "ds_on_prem_hotel_export",
+            "type": "DatasetReference",
+            "parameters": {
+              "hotel_id": "@pipeline().parameters.hotel_id",
+              "source_type": "@pipeline().parameters.source_type"
+            }
+          }
+        ],
+        "outputs": [
+          {
+            "referenceName": "ds_raw_hotel_export",
+            "type": "DatasetReference",
+            "parameters": {
+              "hotel_id": "@pipeline().parameters.hotel_id",
+              "source_type": "@pipeline().parameters.source_type"
+            }
+          }
+        ]
       },
       {
         "name": "TriggerBronzeNotebook",
         "type": "DatabricksNotebook",
         "dependsOn": [{ "activity": "CopyToBronze", "dependencyConditions": ["Succeeded"] }],
         "typeProperties": {
-          "notebookPath": "/Repos/hospitality-lakehouse-platform/notebooks/01_autoloader_ingestion"
+          "notebookPath": "/Repos/azure-data-engineering-platform/databricks/notebooks/bronze_to_silver"
         }
       }
     ]
