@@ -1,0 +1,11 @@
+# For running tests/ locally against plain Delta Lake and a mocked Key
+# Vault client -- no Azure subscription needed for either. Databricks
+# itself provides pyspark/Delta at the runtime version pinned by the
+# cluster's DBR; this pin is for local development and CI only.
+pyspark==3.5.3
+delta-spark==3.2.0
+pytest==8.3.3
+
+# security/fetch_secret.py
+azure-identity==1.19.0
+azure-keyvault-secrets==4.9.0
