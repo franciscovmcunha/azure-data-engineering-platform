@@ -8,7 +8,24 @@ credential chain (`azure-identity`), so the same code path works whether
 running locally, in a CI job, or inside Databricks.
 """
 
+import os
+
+from azure.identity import DefaultAzureCredential
+from azure.keyvault.secrets import SecretClient
+
+_client = None
+
+
+def _get_client() -> SecretClient:
+    global _client
+    if _client is None:
+        vault_url = os.environ.get("AZURE_KEY_VAULT_URL")
+        if not vault_url:
+            raise RuntimeError("AZURE_KEY_VAULT_URL environment variable is not configured")
+        _client = SecretClient(vault_url=vault_url, credential=DefaultAzureCredential())
+    return _client
+
 
 def get_secret(secret_name: str) -> str:
     """Resolve `secret_name` from the Key Vault at AZURE_KEY_VAULT_URL."""
-    raise NotImplementedError
+    return _get_client().get_secret(secret_name).value
